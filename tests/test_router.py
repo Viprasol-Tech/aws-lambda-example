@@ -5,6 +5,7 @@ Part of AWS Lambda Example by Viprasol Tech Private Limited (https://viprasol.co
 
 from __future__ import annotations
 
+import base64
 import json
 
 from aws_lambda_example.errors import BadRequest
@@ -40,6 +41,14 @@ def test_route_match() -> None:
 def test_json_body_parsing_middleware() -> None:
     event = {"httpMethod": "POST", "path": "/data", "body": '{"x":1}'}
     resp = _build().handle(event)
+    assert json.loads(resp["body"]) == {"received": {"x": 1}}
+
+
+def test_base64_encoded_json_body_is_decoded() -> None:
+    body = base64.b64encode(b'{"x":1}').decode("ascii")
+    event = {"httpMethod": "POST", "path": "/data", "body": body, "isBase64Encoded": True}
+    resp = _build().handle(event)
+    assert resp["statusCode"] == 200
     assert json.loads(resp["body"]) == {"received": {"x": 1}}
 
 

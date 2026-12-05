@@ -9,6 +9,7 @@ responses. It is intentionally dependency-free and runs fully offline.
 
 from __future__ import annotations
 
+import base64
 import json
 from collections.abc import Callable
 from typing import Any
@@ -79,8 +80,10 @@ def _parse_json_body(event: LambdaEvent) -> Any:
     if isinstance(body, (dict, list)):
         return body
     try:
+        if event.get("isBase64Encoded"):
+            body = base64.b64decode(body, validate=True)
         return json.loads(body)
-    except (json.JSONDecodeError, TypeError) as exc:
+    except (ValueError, TypeError) as exc:  # JSONDecodeError, binascii.Error, UnicodeDecodeError
         raise BadRequest("Request body is not valid JSON") from exc
 
 
